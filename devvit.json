@@ -1,0 +1,133 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "post-check",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "short",
+        "styles": {
+          "height": 216,
+          "backgroundColor": "#FFFFFFFF",
+          "backgroundColorDark": "#1A1A1BFF"
+        }
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Can I post here?",
+        "description": "See if your account meets this community's posting requirements.",
+        "forUserType": "user",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/check"
+      },
+      {
+        "label": "Pin Can I post here?",
+        "description": "Create a pinned post with a Check button. Running it again creates another post.",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/pin-check-post"
+      },
+      {
+        "label": "Post Check stats",
+        "description": "Show how many requirement checks have been run, and how many passed or failed.",
+        "forUserType": "moderator",
+        "location": "subreddit",
+        "endpoint": "/internal/menu/stats"
+      }
+    ]
+  },
+  "forms": {
+    "checkResult": "/internal/form/check-result"
+  },
+  "triggers": {
+    "onPostSubmit": "/internal/triggers/on-post-submit"
+  },
+  "settings": {
+    "subreddit": {
+      "minAccountAgeDays": {
+        "type": "number",
+        "label": "Minimum account age (days)",
+        "defaultValue": 0,
+        "helpText": "Whole days since the Reddit account was created. 0 means no age rule.\nMatch this to an AutoModerator account_age rule. Example: 30.",
+        "validationEndpoint": "/internal/settings/validate-age"
+      },
+      "minTotalKarma": {
+        "type": "number",
+        "label": "Minimum total karma",
+        "defaultValue": 0,
+        "helpText": "Post karma plus comment karma. Award karma is not included, because the API does not expose it.\n0 means no total-karma rule.",
+        "validationEndpoint": "/internal/settings/validate-total-karma"
+      },
+      "minPostKarma": {
+        "type": "number",
+        "label": "Minimum post karma",
+        "defaultValue": 0,
+        "helpText": "Link karma, which Reddit shows as post karma. 0 means no post-karma rule.",
+        "validationEndpoint": "/internal/settings/validate-post-karma"
+      },
+      "minCommentKarma": {
+        "type": "number",
+        "label": "Minimum comment karma",
+        "defaultValue": 0,
+        "helpText": "Comment karma across Reddit. 0 means no comment-karma rule.",
+        "validationEndpoint": "/internal/settings/validate-comment-karma"
+      },
+      "minSubredditKarma": {
+        "type": "number",
+        "label": "Minimum karma in this community",
+        "defaultValue": 0,
+        "helpText": "Post karma plus comment karma in this community. 0 means this rule is off, and the app does not look it up.\nTurn it on only after a playtest shows a real number. If the lookup fails, the check says so and does not fail the account for this rule.",
+        "validationEndpoint": "/internal/settings/validate-subreddit-karma"
+      },
+      "requireVerifiedEmail": {
+        "type": "boolean",
+        "label": "Require a verified email",
+        "defaultValue": false,
+        "helpText": "Off by default. The user object exposes hasVerifiedEmail, and a missing value is reported as false.\nTurn this on only after you confirm a verified account passes and an unverified account fails."
+      },
+      "customMessage": {
+        "type": "paragraph",
+        "label": "Note shown with the result",
+        "defaultValue": "",
+        "placeholder": "See the rules: https://www.reddit.com/r/yoursub/wiki/rules",
+        "helpText": "Optional. A link to your rules wiki is a good fit. Leave blank to hide it. 500 characters max.",
+        "validationEndpoint": "/internal/settings/validate-note"
+      },
+      "commentOnFail": {
+        "type": "boolean",
+        "label": "Comment when a new post falls short",
+        "defaultValue": false,
+        "helpText": "Off by default. When on, a new post whose author misses a rule gets one comment explaining the gap.\nThe app does not remove the post. AutoModerator or a moderator may still remove it."
+      }
+    }
+  },
+  "permissions": {
+    "http": {
+      "enable": false,
+      "domains": []
+    },
+    "media": false,
+    "payments": false,
+    "realtime": false,
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user"
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "post_check_dev"
+  }
+}
