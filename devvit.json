@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "post-check",
+  "name": "can-i-post",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -128,6 +128,6 @@
     "build": "vite build"
   },
   "dev": {
-    "subreddit": "post_check_dev"
+    "subreddit": "can_i_post_dev2"
   }
 }
