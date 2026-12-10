@@ -14,6 +14,7 @@ import {
   MAX_KARMA,
   noteError,
   presentCheck,
+  shouldRecordCheck,
   thresholdError,
   type Presented,
 } from './check/requirements.ts';
@@ -25,7 +26,8 @@ import { statsText } from './runtime/stats.ts';
 const app = new Hono();
 
 app.post('/api/check', async (c) => {
-  const view = await checkViewer();
+  const body: unknown = await c.req.json().catch(() => ({}));
+  const view = await checkViewer({ record: shouldRecordCheck(body) });
   return c.json(view);
 });
 

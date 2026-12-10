@@ -41,8 +41,11 @@ export async function evaluateAccount(
   );
 }
 
-/** Check the redditor who opened the menu or the post. Does not record a logged-out visit. */
-export async function checkViewer(): Promise<CheckView> {
+/**
+ * Check the redditor who opened the menu or the post. Does not record a logged-out visit.
+ * Pass `{ record: false }` when expanded mode is showing a check the button already counted.
+ */
+export async function checkViewer(options?: { record?: boolean }): Promise<CheckView> {
   const install = await readInstallSettings();
   let user: User | undefined;
   try {
@@ -55,7 +58,7 @@ export async function checkViewer(): Promise<CheckView> {
 
   try {
     const evaluation = await evaluateAccount(user, install);
-    await recordOutcome(evaluation.pass);
+    if (options?.record !== false) await recordOutcome(evaluation.pass);
     return checkView(evaluation, install.customMessage);
   } catch (error) {
     console.error('Requirement check failed', error instanceof Error ? error.message : 'unknown');
