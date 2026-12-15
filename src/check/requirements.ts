@@ -323,6 +323,12 @@ export function formBody(view: CheckView): string {
   return parts.join('\n');
 }
 
+/** The Check button counts. Re-opening that result in expanded mode does not. */
+export function shouldRecordCheck(body: unknown): boolean {
+  if (!body || typeof body !== 'object') return true;
+  return (body as { record?: unknown }).record !== false;
+}
+
 export function presentCheck(view: CheckView): Presented {
   const text = toastText(view);
   const useForm = view.lines.length > 2 || text.length > TOAST_MAX || view.note.includes('\n');

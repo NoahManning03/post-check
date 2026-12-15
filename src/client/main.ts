@@ -1,31 +1,77 @@
+import { addWebViewModeListener, getWebViewMode, requestExpandedMode } from '@devvit/web/client';
 import './styles.css';
+import {
+  EXPAND_LABEL,
+  EXPANDED_ENTRY,
+  inlinePresentation,
+  type ResultView,
+} from './surface.ts';
 
 type CheckOutcome = 'pass' | 'fail' | 'login' | 'error';
 
-type CheckResponse = {
+type CheckResponse = ResultView & {
   outcome: CheckOutcome;
-  title: string;
-  lines: string[];
-  note: string;
 };
+
+type SurfaceMode = 'inline' | 'expanded';
 
 const button = required<HTMLButtonElement>('#check');
 const result = required<HTMLDivElement>('#result');
 const buttonLabel = 'Check';
 
+let mode: SurfaceMode = readMode();
+let latest: CheckResponse | null = null;
+let busy = false;
+
+applyMode(mode);
+addWebViewModeListener(() => followHostMode());
+window.addEventListener('focus', () => followHostMode());
+
 button.addEventListener('click', () => {
-  void runCheck();
+  void runCheck(true);
 });
 
-async function runCheck(): Promise<void> {
+// The expanded entry opens from See full result, after the inline Check
+// already counted. Load the same result again without a second count.
+if (document.documentElement.dataset.entry === 'expanded') {
+  void runCheck(false);
+}
+
+function readMode(): SurfaceMode {
+  // The expanded entry is only opened from requestExpandedMode. The feed
+  // entry follows the host, including when Reddit itself expands that post.
+  if (document.documentElement.dataset.entry === 'expanded') return 'expanded';
+  try {
+    return getWebViewMode() === 'expanded' ? 'expanded' : 'inline';
+  } catch {
+    return 'inline';
+  }
+}
+
+function applyMode(next: SurfaceMode): void {
+  mode = next;
+  document.documentElement.classList.toggle('mode-inline', next === 'inline');
+  document.documentElement.classList.toggle('mode-expanded', next === 'expanded');
+}
+
+function followHostMode(): void {
+  const next = readMode();
+  if (next === mode) return;
+  applyMode(next);
+  if (latest) render(latest);
+}
+
+async function runCheck(record: boolean): Promise<void> {
+  if (busy) return;
+  busy = true;
   button.disabled = true;
   button.textContent = 'Checking…';
-  result.replaceChildren(paragraph('Checking…'));
+  showStatus('Checking…');
   try {
     const response = await fetch('/api/check', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: '{}',
+      body: JSON.stringify({ record }),
     });
     if (!response.ok) throw new Error(`status ${response.status}`);
     const payload: unknown = await response.json();
@@ -33,14 +79,41 @@ async function runCheck(): Promise<void> {
   } catch {
     render(errorResponse());
   } finally {
+    busy = false;
     button.disabled = false;
     button.textContent = buttonLabel;
-    result.focus();
+    result.focus({ preventScroll: true });
+  }
+}
+
+function openExpanded(event: MouseEvent): void {
+  try {
+    requestExpandedMode(event, EXPANDED_ENTRY, { title: 'Can I post here?' });
+  } catch (error) {
+    console.error('Could not open the full result', error);
   }
 }
 
 function render(view: CheckResponse): void {
+  latest = view;
+  removeExpand();
   result.replaceChildren();
+  if (mode === 'expanded') {
+    renderFull(view);
+    return;
+  }
+  const presentation = inlinePresentation(view);
+  const outcome = paragraph(presentation.outcome);
+  outcome.className = presentation.offerExpanded ? 'outcome single' : 'outcome wrap';
+  result.append(outcome);
+  if (!presentation.offerExpanded) return;
+  const expand = actionButton(EXPAND_LABEL, openExpanded, 'secondary');
+  expand.id = 'expand';
+  expand.classList.add('wide');
+  result.parentElement?.append(expand);
+}
+
+function renderFull(view: CheckResponse): void {
   const title = paragraph(view.title);
   title.className = 'outcome';
   result.append(title);
@@ -60,9 +133,31 @@ function render(view: CheckResponse): void {
   }
 }
 
+function showStatus(text: string): void {
+  removeExpand();
+  result.replaceChildren(paragraph(text));
+}
+
+function removeExpand(): void {
+  document.querySelector('#expand')?.remove();
+}
+
 function paragraph(text: string): HTMLParagraphElement {
   const node = document.createElement('p');
   node.textContent = text;
+  return node;
+}
+
+function actionButton(
+  label: string,
+  onClick: (event: MouseEvent) => void,
+  kind?: 'secondary',
+): HTMLButtonElement {
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.textContent = label;
+  if (kind) node.className = kind;
+  node.addEventListener('click', onClick);
   return node;
 }
 

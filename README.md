@@ -17,7 +17,7 @@ It is meant for mid-size communities that already remove new or low-karma posts 
   - Need 40 more comment karma
 
   A short result appears as a toast. A longer result, or one with several gaps, opens a form so every line is readable.
-- **"Pin Can I post here?" menu item (moderators).** Creates a post by the app account with a **Check** button, pins it in the first free sticky slot, and opens it. The button checks the person viewing the post, not the moderator who pinned it. If both sticky slots are full, the post is still created and the toast says it could not be pinned.
+- **"Pin Can I post here?" menu item (moderators).** Creates a post by the app account with a **Check** button, pins it in the first free sticky slot, and opens it. The button checks the person viewing the post, not the moderator who pinned it. The feed card is 216px tall and does not scroll. It shows the title, the Check button, and a short outcome line. When the result has several gap lines or the optional note, **See full result** opens that result in expanded mode, where it can scroll. Opening that view does not count as a second check. If both sticky slots are full, the post is still created and the toast says it could not be pinned.
 - **Optional comment on new posts that fall short (off by default).** When turned on, a new post whose author misses a rule gets one comment from the app account explaining the gap. The post is not removed. Posts by app accounts, including the app's own checker post, are skipped.
 - **"Post Check stats" menu item (moderators).** Shows three numbers: checks run, passes, and fails. Counts include menu checks, Check-button checks, and comment-on-submit checks. Logged-out attempts are not counted.
 
@@ -91,11 +91,14 @@ npx devvit upload          # private version
 npx devvit publish --public  # submit for public App Directory review
 ```
 
+`npm run type-check` checks the server with the default TypeScript config and the post with `tsconfig.client.json`. The client config sets the `browser` condition so `@devvit/web/client` resolves to the web-view build.
+
 ## For reviewers
 
 - App name: `can-i-post` (display name: Post Check)
 - Server entry: `src/index.ts`, built to `dist/server/index.cjs`
-- Post web view: `src/client/`, built to `dist/client`. One button, no remote assets
+- Post web view: `src/client/`, built to `dist/client`. `index.html` is the inline `default` entry and `expanded.html` is the `expanded` entry. No remote fonts, scripts, or CSS
+- **Inline and expanded.** The feed uses the `default` entry at 216px. It shows the title, the Check button, and one short outcome line. It does not set `overflow: auto` or `overflow: scroll` on that card. When the gap list or the note would be taller than the card, **See full result** calls `requestExpandedMode` for the `expanded` entry. The expanded view may scroll. It shows every gap line and the note. A short result, such as one gap or a pass with no note, stays on the inline card.
 - Config: `devvit.json`
 - No HTTP allow-list, no external requests, no payments, no AI or language model
 - Redis keys: the `stats` hash fields `checks`, `passes`, and `fails` (aggregate counters only)
