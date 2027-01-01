@@ -207,6 +207,8 @@ describe('unread install settings', () => {
     const check = readFileSync(new URL('src/runtime/check.ts', root), 'utf8');
     const comment = readFileSync(new URL('src/runtime/comment.ts', root), 'utf8');
     assert.equal(settings.includes('defaultInstallSettings'), false);
+    assert.match(settings, /SETTINGS_READ_TIMEOUT_MS/);
+    assert.match(settings, /readSettingsPayload\(values\)/);
     assert.match(settings, /return null;/);
     assert.match(check, /if \(!install\) return unreadSettingsView\(\);/);
     assert.match(comment, /if \(!install \|\| !install\.commentOnFail\) return;/);
@@ -235,6 +237,16 @@ describe('install settings', () => {
         commentOnFail: true,
       },
     );
+  });
+
+  it('unwraps a one-element threshold list and ignores a longer or nested list', () => {
+    assert.equal(parseInstallSettings({ minCommentKarma: [5] }).minCommentKarma, 5);
+    assert.equal(parseInstallSettings({ minCommentKarma: ['5'] }).minCommentKarma, 5);
+    assert.equal(parseInstallSettings({ minCommentKarma: [5, 6] }).minCommentKarma, 0);
+    assert.equal(parseInstallSettings({ minCommentKarma: [[5]] }).minCommentKarma, 0);
+    assert.equal(parseInstallSettings({ minAccountAgeDays: ['12'] }).minAccountAgeDays, 12);
+    assert.equal(thresholdError([5], MAX_KARMA), null);
+    assert.equal(thresholdError(['5'], MAX_KARMA), null);
   });
 
   it('rejects a bad threshold and accepts a blank one', () => {
