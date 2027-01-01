@@ -92,7 +92,7 @@
         "type": "number",
         "label": "Minimum karma in this community",
         "defaultValue": 0,
-        "helpText": "Post karma plus comment karma in this community. 0 means this rule is off, and the app does not look it up.\nTurn it on only after a playtest shows a real number. If the lookup fails, the check says so and does not fail the account for this rule.",
+        "helpText": "This community's own threshold: post karma plus comment karma earned here. Reddit's Poster Eligibility Guide does not replace this number.\n0 means this rule is off, and the app does not look it up. Turn it on only after a playtest shows a real number. If the lookup fails, the check says so and does not fail the account for this rule.",
         "validationEndpoint": "/internal/settings/validate-subreddit-karma"
       },
       "requireVerifiedEmail": {

@@ -7,6 +7,7 @@ import {
   errorView,
   evaluateRequirements,
   loginView,
+  unreadSettingsView,
   type CheckView,
   type Evaluation,
   type InstallSettings,
@@ -47,6 +48,7 @@ export async function evaluateAccount(
  */
 export async function checkViewer(options?: { record?: boolean }): Promise<CheckView> {
   const install = await readInstallSettings();
+  if (!install) return unreadSettingsView();
   let user: User | undefined;
   try {
     user = await reddit.getCurrentUser();

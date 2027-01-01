@@ -311,6 +311,14 @@ export function errorView(): CheckView {
   };
 }
 
+/**
+ * Shown when the install settings could not be read.
+ * The all-zero defaults are only for a fresh install, not for a failed read.
+ */
+export function unreadSettingsView(): CheckView {
+  return errorView();
+}
+
 export function toastText(view: CheckView): string {
   const parts = [...view.lines];
   if (view.note) parts.push(view.note);
@@ -408,6 +416,12 @@ function finiteOrUndefined(value: number | undefined): number | undefined {
 }
 
 function readWholeNumber(value: unknown): number | undefined {
+  // Some settings reads wrap a single value in a one-element list.
+  // A longer or nested list is not a threshold.
+  if (Array.isArray(value)) {
+    if (value.length !== 1 || Array.isArray(value[0])) return undefined;
+    value = value[0];
+  }
   if (typeof value === 'number' && Number.isInteger(value)) return value;
   if (typeof value === 'string' && /^(0|[1-9]\d*)$/.test(value.trim())) {
     const parsed = Number(value.trim());
