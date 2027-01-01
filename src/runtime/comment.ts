@@ -12,7 +12,9 @@ import { recordOutcome } from './stats.ts';
  */
 export async function maybeCommentOnFail(event: OnPostSubmitRequest): Promise<void> {
   const install = await readInstallSettings();
-  if (!install.commentOnFail) return;
+  // A failed settings read is not "comments are off" in the saved config, and it
+  // is not a license to judge the post against empty thresholds.
+  if (!install || !install.commentOnFail) return;
 
   const author = event.author;
   const postId = event.post?.id;

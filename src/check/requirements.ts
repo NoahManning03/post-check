@@ -311,6 +311,14 @@ export function errorView(): CheckView {
   };
 }
 
+/**
+ * Shown when the install settings could not be read.
+ * The all-zero defaults are only for a fresh install, not for a failed read.
+ */
+export function unreadSettingsView(): CheckView {
+  return errorView();
+}
+
 export function toastText(view: CheckView): string {
   const parts = [...view.lines];
   if (view.note) parts.push(view.note);

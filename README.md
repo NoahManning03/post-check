@@ -2,7 +2,9 @@
 
 **Devvit app name:** `can-i-post`
 
-Post Check is a moderation tool for Reddit communities that gate posts by account age or karma. After a moderator installs it, anyone in the community can open the community menu and choose **Can I post here?** The app tells them whether they meet the rules, and, when they do not, how far short they are. There is nothing to configure before that works: every threshold starts at zero, so a fresh install does not fail anyone.
+Post Check is a moderation tool for Reddit communities that gate posts by account age or karma. It complements Reddit's native Poster Eligibility Guide. That guide covers Reddit's own posting requirements. Post Check lets moderators check the community-specific thresholds they already use, including karma earned in this community, and tells a member how far short they are.
+
+After a moderator installs it, anyone in the community can open the community menu and choose **Can I post here?** The app tells them whether they meet the rules, and, when they do not, how far short they are. There is nothing to configure before that works: every threshold starts at zero, so a fresh install does not fail anyone. If the install settings cannot be read, the check says it could not check. It does not treat that failure as every rule being off.
 
 It is meant for mid-size communities that already remove new or low-karma posts with AutoModerator and spend time answering "why was my post removed?" in modmail. Post Check does not remove posts. Moderators enter the same numbers they already use in AutoModerator, and members can check before they post.
 
@@ -31,12 +33,12 @@ Open the app's install settings in the community. Every setting has a default, s
 | Minimum total karma | 0 | Post karma plus comment karma. Award karma is not included. |
 | Minimum post karma | 0 | Link karma, shown on Reddit as post karma. |
 | Minimum comment karma | 0 | Comment karma across Reddit. |
-| Minimum karma in this community | 0 | Post karma plus comment karma in this community. While it is 0, the app does not look it up. |
+| Minimum karma in this community | 0 | This community's own threshold: post karma plus comment karma earned here. While it is 0, the app does not look it up. |
 | Require a verified email | Off | Fails accounts Reddit does not report as having a verified email. |
 | Note shown with the result | Empty | Optional text shown with the result, such as a link to the rules wiki. 500 characters max. |
 | Comment when a new post falls short | Off | One comment from the app on new posts whose author misses a rule. |
 
-A threshold of 0, or the email switch off, means that rule is not applied. A missing or invalid stored value is treated as off, so a bad save does not start failing everyone.
+A threshold of 0, or the email switch off, means that rule is not applied. A missing or invalid stored value is treated as off, so a bad save does not start failing everyone. A failed settings read is different: the check reports that it could not run, and the optional comment is skipped, so unread thresholds are not treated as open.
 
 Tested in a live playtest on the app's test subreddit: defaults pass, the pinned checker post works, a minimum account age of 36,500 gives "Account needs 36500 more days", and the stats menu shows the three counters.
 

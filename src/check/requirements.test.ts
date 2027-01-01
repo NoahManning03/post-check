@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   MAX_ACCOUNT_AGE_DAYS,
@@ -18,6 +19,7 @@ import {
   presentCheck,
   redditUrl,
   thresholdError,
+  unreadSettingsView,
   type InstallSettings,
   type UserSnapshot,
 } from './requirements.ts';
@@ -187,6 +189,27 @@ describe('subreddit karma and app accounts', () => {
     assert.equal(isOwnApp('u/post-check', ['post-check']), false);
     assert.equal(isOwnApp('alice', ['post-check', 'PostCheckApp']), false);
     assert.equal(isOwnApp('PostCheckApp', ['post-check', 'PostCheckApp']), true);
+  });
+});
+
+describe('unread install settings', () => {
+  it('reports an error instead of a pass when the thresholds were not loaded', () => {
+    const view = unreadSettingsView();
+    assert.equal(view.outcome, 'error');
+    assert.equal(view.title, 'Could not check');
+    assert.deepEqual(view.lines, ['Could not check right now. Try again in a minute.']);
+    assert.equal(view.lines.includes("You meet this community's posting requirements."), false);
+  });
+
+  it('does not replace a failed settings read with the all-zero defaults', () => {
+    const root = new URL('../../', import.meta.url);
+    const settings = readFileSync(new URL('src/runtime/settings.ts', root), 'utf8');
+    const check = readFileSync(new URL('src/runtime/check.ts', root), 'utf8');
+    const comment = readFileSync(new URL('src/runtime/comment.ts', root), 'utf8');
+    assert.equal(settings.includes('defaultInstallSettings'), false);
+    assert.match(settings, /return null;/);
+    assert.match(check, /if \(!install\) return unreadSettingsView\(\);/);
+    assert.match(comment, /if \(!install \|\| !install\.commentOnFail\) return;/);
   });
 });
 
