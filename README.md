@@ -38,7 +38,7 @@ Open the app's install settings in the community. Every setting has a default, s
 | Note shown with the result | Empty | Optional text shown with the result, such as a link to the rules wiki. 500 characters max. |
 | Comment when a new post falls short | Off | One comment from the app on new posts whose author misses a rule. |
 
-A threshold of 0, or the email switch off, means that rule is not applied. A missing or invalid stored value is treated as off, so a bad save does not start failing everyone. A failed settings read is different: the check reports that it could not run, and the optional comment is skipped, so unread thresholds are not treated as open.
+A threshold of 0, or the email switch off, means that rule is not applied. A missing, unset, or blank threshold is treated as off. An explicitly stored threshold that is not a whole number, or is negative, is unreadable: the check reports that it could not run, and the optional comment is skipped, so that bad value is not treated as the rule being off. A failed settings read is handled the same way. An invalid comment switch stays off.
 
 Tested in a live playtest on the app's test subreddit: defaults pass, the pinned checker post works, a minimum account age of 36,500 gives "Account needs 36500 more days", and the stats menu shows the three counters.
 

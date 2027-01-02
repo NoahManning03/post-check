@@ -216,13 +216,12 @@ describe('unread install settings', () => {
 });
 
 describe('install settings', () => {
-  it('defaults a missing or junk payload to off', () => {
+  it('defaults a missing or unset payload to off', () => {
     assert.deepEqual(parseInstallSettings(undefined), defaultInstallSettings());
+    assert.deepEqual(parseInstallSettings({}), defaultInstallSettings());
     assert.deepEqual(
       parseInstallSettings({
-        minAccountAgeDays: -3,
-        minTotalKarma: 1.5,
-        minPostKarma: 'nope',
+        minAccountAgeDays: '',
         minCommentKarma: '40',
         minSubredditKarma: MAX_KARMA + 5,
         requireVerifiedEmail: 'yes',
@@ -239,11 +238,11 @@ describe('install settings', () => {
     );
   });
 
-  it('unwraps a one-element threshold list and ignores a longer or nested list', () => {
+  it('unwraps a one-element threshold list and keeps a valid zero', () => {
     assert.equal(parseInstallSettings({ minCommentKarma: [5] }).minCommentKarma, 5);
     assert.equal(parseInstallSettings({ minCommentKarma: ['5'] }).minCommentKarma, 5);
-    assert.equal(parseInstallSettings({ minCommentKarma: [5, 6] }).minCommentKarma, 0);
-    assert.equal(parseInstallSettings({ minCommentKarma: [[5]] }).minCommentKarma, 0);
+    assert.equal(parseInstallSettings({ minCommentKarma: 0 }).minCommentKarma, 0);
+    assert.equal(parseInstallSettings({ minCommentKarma: '0' }).minCommentKarma, 0);
     assert.equal(parseInstallSettings({ minAccountAgeDays: ['12'] }).minAccountAgeDays, 12);
     assert.equal(thresholdError([5], MAX_KARMA), null);
     assert.equal(thresholdError(['5'], MAX_KARMA), null);

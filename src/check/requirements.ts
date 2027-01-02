@@ -139,6 +139,32 @@ export function parseThreshold(value: unknown, max: number): number {
   return parsed;
 }
 
+const THRESHOLD_FIELDS = [
+  'minAccountAgeDays',
+  'minTotalKarma',
+  'minPostKarma',
+  'minCommentKarma',
+  'minSubredditKarma',
+] as const;
+
+/**
+ * True when a threshold key is present and is not a usable whole number.
+ * Missing, null, and blank values are unset, not invalid.
+ * A value above the cap is still usable: the check clamps it and keeps the rule on.
+ */
+export function hasUnreadableThreshold(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  const record = raw as Record<string, unknown>;
+  for (const key of THRESHOLD_FIELDS) {
+    if (!Object.hasOwn(record, key)) continue;
+    const value = record[key];
+    if (value === undefined || value === null || value === '') continue;
+    const parsed = readWholeNumber(value);
+    if (parsed === undefined || parsed < 0) return true;
+  }
+  return false;
+}
+
 /** Error string when a settings form value is not a usable threshold. Undefined values are allowed. */
 export function thresholdError(value: unknown, max: number): string | null {
   if (value === undefined || value === '') return null;

@@ -1,4 +1,4 @@
-import { parseInstallSettings, type InstallSettings } from './requirements.ts';
+import { hasUnreadableThreshold, parseInstallSettings, type InstallSettings } from './requirements.ts';
 
 /** App-level limit for reading install settings. */
 export const SETTINGS_READ_TIMEOUT_MS = 3000;
@@ -14,6 +14,8 @@ export function isSettingsPayload(value: unknown): value is Record<string, unkno
  */
 export function readSettingsPayload(value: unknown): InstallSettings | null {
   if (!isSettingsPayload(value)) return null;
+  // An invalid stored threshold must not be read as 0. That would turn the rule off.
+  if (hasUnreadableThreshold(value)) return null;
   return parseInstallSettings(value);
 }
 
