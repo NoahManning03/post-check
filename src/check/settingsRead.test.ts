@@ -24,6 +24,23 @@ describe('settings payload', () => {
   it('keeps a threshold that arrived as a one-element list', () => {
     assert.equal(readSettingsPayload({ minCommentKarma: [5] })?.minCommentKarma, 5);
     assert.equal(readSettingsPayload({ minCommentKarma: ['5'] })?.minCommentKarma, 5);
+    assert.equal(readSettingsPayload({ minCommentKarma: '40' })?.minCommentKarma, 40);
+    assert.equal(readSettingsPayload({ minCommentKarma: 0 })?.minCommentKarma, 0);
+  });
+
+  it('refuses an explicitly invalid threshold instead of turning the rule off', () => {
+    for (const value of ['nope', 1.5, -3, [5, 6], [[5]], '04']) {
+      assert.equal(readSettingsPayload({ minCommentKarma: value }), null);
+    }
+    assert.equal(readSettingsPayload({ minAccountAgeDays: -1 }), null);
+    assert.equal(readSettingsPayload({ minPostKarma: '' })?.minPostKarma, 0);
+    assert.equal(readSettingsPayload({ minPostKarma: null })?.minPostKarma, 0);
+  });
+
+  it('does not turn the optional comment on because a boolean is invalid', () => {
+    const parsed = readSettingsPayload({ commentOnFail: 'yes', requireVerifiedEmail: 'yes' });
+    assert.equal(parsed?.commentOnFail, false);
+    assert.equal(parsed?.requireVerifiedEmail, false);
   });
 });
 
